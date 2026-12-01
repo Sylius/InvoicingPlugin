@@ -33,7 +33,7 @@ jobs:
                 node: ["22.x"]
                 database: ["mysql"]
                 database_version: ["8.4"]
-                wkhtmltopdf: ["0.12.6.1-2"]
+                wkhtmltopdf: ["pdfkiln"]
                 state_machine_adapter: ["symfony_workflow"]
 
                 include:
@@ -44,7 +44,7 @@ jobs:
                         node: "24.x"
                         database: "mysql"
                         database_version: "8.4"
-                        wkhtmltopdf: "0.12.6.1-2"
+                        wkhtmltopdf: "pdfkiln"
                         state_machine_adapter: "winzou_state_machine"
 
                     -
@@ -64,7 +64,7 @@ jobs:
                         node: "24.x"
                         database: "postgres"
                         database_version: "15.8"
-                        wkhtmltopdf: "0.12.6.1-2"
+                        wkhtmltopdf: "pdfkiln"
                         state_machine_adapter: "symfony_workflow"
 
         env:
@@ -78,21 +78,15 @@ jobs:
                 uses: actions/checkout@v4
 
             -
-                name: Setup cache for wkhtmltopdf
-                uses: actions/cache@v4
-                id: cache-wkhtmltopdf
+                name: Install PDFKiln (wkhtmltopdf)
+                id: pdfkiln
                 if: matrix.wkhtmltopdf != false
-                with:
-                    path: /usr/local/bin/wkhtmltopdf
-                    key: wkhtmltopdf-${{ matrix.wkhtmltopdf }}
+                uses: pdfkiln/setup@v1
 
             -
-                name: Install wkthtmltopdf
-                if: matrix.wkhtmltopdf != false && steps.cache-wkhtmltopdf.outputs.cache-hit != 'true'
-                run: |
-                    sudo apt-get install -y xfonts-base xfonts-75dpi
-                    wget https://github.com/wkhtmltopdf/packaging/releases/download/${{ matrix.wkhtmltopdf }}/wkhtmltox_${{ matrix.wkhtmltopdf }}.jammy_amd64.deb
-                    sudo dpkg -i wkhtmltox_${{ matrix.wkhtmltopdf }}.jammy_amd64.deb
+                name: Use PDFKiln's wkhtmltopdf
+                if: matrix.wkhtmltopdf != false
+                run: echo "WKHTMLTOPDF_PATH=${{ steps.pdfkiln.outputs.path }}/wkhtmltopdf" >> "$GITHUB_ENV"
 
             -
                 name: Require Winzou State Machine
