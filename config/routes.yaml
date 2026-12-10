@@ -1,6 +1,6 @@
 sylius_invoicing_admin:
     resource: "@SyliusInvoicingPlugin/config/routes/admin.yaml"
-    prefix: /admin
+    prefix: '/%sylius_admin.path_name%'
 
 sylius_invoicing_shop:
     resource: "@SyliusInvoicingPlugin/config/routes/shop.yaml"
